@@ -29,23 +29,32 @@ contents of the former are in this (simplified) example:
 library(touchstone)
 branch_install()
 benchmark_run(
-  expr_before_benchmark = c("library(styler)", "cache_deactivate()"),
-  without_cache = 'styler::style_pkg("touchstone/sources/here")',
+  expr_before_benchmark = {
+    library(styler)
+    cache_deactivate()
+  },
+  without_cache = styler::style_pkg("touchstone/sources/here"),
   n = 30
 )
 
 benchmark_run(
-  expr_before_benchmark = c("library(styler)", "cache_activate()"),
-  cache_applying = 'styler::style_pkg("touchstone/sources/here")',
+  expr_before_benchmark = {
+    library(styler)
+    cache_activate()
+  },
+  cache_applying = styler::style_pkg("touchstone/sources/here"),
   n = 30
 )
 
 benchmark_run(
-  expr_before_benchmark = c("library(styler)", "cache_deactivate()"),
-  cache_recording = c(
-    "gert::git_reset_hard(repo = 'touchstone/sources/here')",
-    'styler::style_pkg("touchstone/sources/here")'
-  ),
+  expr_before_benchmark = {
+    library(styler)
+    cache_deactivate()
+  },
+  cache_recording = {
+    gert::git_reset_hard(repo = "touchstone/sources/here")
+    styler::style_pkg("touchstone/sources/here")
+  },
   n = 30
 )
 
@@ -61,14 +70,16 @@ benchmark_analyze()
 Imagine we only ran all expressions once per branch. Then, the differences could
 be by chance. To avoid that, we run it `n` times and compute a confidence
 interval, which tells us how certain we can be about our estimated differences.
-A 95% confidence interval tells us that if we were to repeat the benchmarking
-experiment 100 times, our estimated speed change would be in the interval 95 out
-of 100 times. It comes from a simple ANOVA model where we regress the elapsed 
+Under the assumptions of the model, if we repeated the benchmarking
+experiment many times and calculated a 95% confidence interval each time,
+approximately 95% of those intervals would contain the true difference in
+mean elapsed time. It comes from a simple ANOVA model where we regress the elapsed 
 time on the branch from which the result comes. Like this:
 
 ```{r}
-fit <- stats::aov(elapsed ~ factor(branches), data = timings)
-confint(fit, ...)
+timings$branch <- factor(timings$branch, levels = branches)
+fit <- stats::aov(elapsed ~ branch, data = timings)
+confint(fit, paste0("branch", branches[2]), level = 0.95)
 ```
 
 We could in addition also control for `block`, but as we only have two 
