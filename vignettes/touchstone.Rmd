@@ -102,7 +102,6 @@ We first install the different package versions in separate libraries with `bran
 ```{r}
 touchstone::branch_install() # installs branches to benchmark
 touchstone::pin_assets("data/all.Rdata", "inst/scripts") # pin files and directories
-
 ```
 
 ### Benchmarks
