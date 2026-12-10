@@ -43,7 +43,8 @@ Suggests:
     openssl (>= 1.4.1),
     rmarkdown,
     testthat (>= 3.0.0),
-    usethis
+    usethis,
+    styler
 Remotes: 
     r-lib/mockery
 VignetteBuilder: 
