@@ -103,23 +103,32 @@ in your touchstone script in <code>touchstone/script.R</code> with
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/lorenzwalthert/touchstone" class="external-link">touchstone</a></span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/branch_install.html">branch_install</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/benchmark_run.html">benchmark_run</a></span><span class="op">(</span></span>
-<span>  expr_before_benchmark <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"library(styler)"</span>, <span class="st">"cache_deactivate()"</span><span class="op">)</span>,</span>
-<span>  without_cache <span class="op">=</span> <span class="st">'styler::style_pkg("touchstone/sources/here")'</span>,</span>
+<span>  expr_before_benchmark <span class="op">=</span> <span class="op">{</span></span>
+<span>    <span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/r-lib/styler" class="external-link">styler</a></span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://styler.r-lib.org/reference/cache_activate.html" class="external-link">cache_deactivate</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>  <span class="op">}</span>,</span>
+<span>  without_cache <span class="op">=</span> <span class="fu">styler</span><span class="fu">::</span><span class="fu"><a href="https://styler.r-lib.org/reference/style_pkg.html" class="external-link">style_pkg</a></span><span class="op">(</span><span class="st">"touchstone/sources/here"</span><span class="op">)</span>,</span>
 <span>  n <span class="op">=</span> <span class="fl">30</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/benchmark_run.html">benchmark_run</a></span><span class="op">(</span></span>
-<span>  expr_before_benchmark <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"library(styler)"</span>, <span class="st">"cache_activate()"</span><span class="op">)</span>,</span>
-<span>  cache_applying <span class="op">=</span> <span class="st">'styler::style_pkg("touchstone/sources/here")'</span>,</span>
+<span>  expr_before_benchmark <span class="op">=</span> <span class="op">{</span></span>
+<span>    <span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/r-lib/styler" class="external-link">styler</a></span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://styler.r-lib.org/reference/cache_activate.html" class="external-link">cache_activate</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>  <span class="op">}</span>,</span>
+<span>  cache_applying <span class="op">=</span> <span class="fu">styler</span><span class="fu">::</span><span class="fu"><a href="https://styler.r-lib.org/reference/style_pkg.html" class="external-link">style_pkg</a></span><span class="op">(</span><span class="st">"touchstone/sources/here"</span><span class="op">)</span>,</span>
 <span>  n <span class="op">=</span> <span class="fl">30</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/benchmark_run.html">benchmark_run</a></span><span class="op">(</span></span>
-<span>  expr_before_benchmark <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"library(styler)"</span>, <span class="st">"cache_deactivate()"</span><span class="op">)</span>,</span>
-<span>  cache_recording <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>    <span class="st">"gert::git_reset_hard(repo = 'touchstone/sources/here')"</span>,</span>
-<span>    <span class="st">'styler::style_pkg("touchstone/sources/here")'</span></span>
-<span>  <span class="op">)</span>,</span>
+<span>  expr_before_benchmark <span class="op">=</span> <span class="op">{</span></span>
+<span>    <span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/r-lib/styler" class="external-link">styler</a></span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://styler.r-lib.org/reference/cache_activate.html" class="external-link">cache_deactivate</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>  <span class="op">}</span>,</span>
+<span>  cache_recording <span class="op">=</span> <span class="op">{</span></span>
+<span>    <span class="fu">gert</span><span class="fu">::</span><span class="fu"><a href="https://docs.ropensci.org/gert/reference/git_reset.html" class="external-link">git_reset_hard</a></span><span class="op">(</span>repo <span class="op">=</span> <span class="st">"touchstone/sources/here"</span><span class="op">)</span></span>
+<span>    <span class="fu">styler</span><span class="fu">::</span><span class="fu"><a href="https://styler.r-lib.org/reference/style_pkg.html" class="external-link">style_pkg</a></span><span class="op">(</span><span class="st">"touchstone/sources/here"</span><span class="op">)</span></span>
+<span>  <span class="op">}</span>,</span>
 <span>  n <span class="op">=</span> <span class="fl">30</span></span>
 <span><span class="op">)</span></span>
 <span></span>
@@ -134,14 +143,16 @@ before the merge.</p></li>
 <p>Imagine we only ran all expressions once per branch. Then, the
 differences could be by chance. To avoid that, we run it <code>n</code>
 times and compute a confidence interval, which tells us how certain we
-can be about our estimated differences. A 95% confidence interval tells
-us that if we were to repeat the benchmarking experiment 100 times, our
-estimated speed change would be in the interval 95 out of 100 times. It
-comes from a simple ANOVA model where we regress the elapsed time on the
-branch from which the result comes. Like this:</p>
+can be about our estimated differences. Under the assumptions of the
+model, if we repeated the benchmarking experiment many times and
+calculated a 95% confidence interval each time, approximately 95% of
+those intervals would contain the true difference in mean elapsed time.
+It comes from a simple ANOVA model where we regress the elapsed time on
+the branch from which the result comes. Like this:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/aov.html" class="external-link">aov</a></span><span class="op">(</span><span class="va">elapsed</span> <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">branches</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">timings</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint</a></span><span class="op">(</span><span class="va">fit</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">timings</span><span class="op">$</span><span class="va">branch</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">timings</span><span class="op">$</span><span class="va">branch</span>, levels <span class="op">=</span> <span class="va">branches</span><span class="op">)</span></span>
+<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/aov.html" class="external-link">aov</a></span><span class="op">(</span><span class="va">elapsed</span> <span class="op">~</span> <span class="va">branch</span>, data <span class="op">=</span> <span class="va">timings</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint</a></span><span class="op">(</span><span class="va">fit</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"branch"</span>, <span class="va">branches</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span>, level <span class="op">=</span> <span class="fl">0.95</span><span class="op">)</span></span></code></pre></div>
 <p>We could in addition also control for <code>block</code>, but as we
 only have two observations per block, this required a lot of parameter
 estimates and would take away statistical power from our parameter of

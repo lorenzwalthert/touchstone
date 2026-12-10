@@ -106,11 +106,11 @@ with:</p>
 <li>
 <code>config.json</code> that defines how to run your benchmark. In
 particular, you can define a <code>benchmarking_repo</code>, that is, a
-repository you need to run your bench mark (use <code>""</code> if you
+repository you need to run your benchmark (use <code>""</code> if you
 don’t need an additional git repository checked out for your benchmark).
 This repository will be cloned into <code>benchmarking_path</code>. For
 example to benchmark {styler}, we format the {here} package with
-<code>style_pkg()</code> that is not part of the {styler} repository,
+<code><a href="https://styler.r-lib.org/reference/style_pkg.html" class="external-link">style_pkg()</a></code> that is not part of the {styler} repository,
 but with the below config, will be located at
 <code>touchstone/sources/here</code> during benchmarking. The code you
 want to benchmark comes from the benchmarked repository, which in our
@@ -135,6 +135,9 @@ header, see <code><a href="../reference/pr_comment.html">?touchstone::pr_comment
 <li>
 <code>footer.R</code>, the script containing the default PR comment
 footer, see <code><a href="../reference/pr_comment.html">?touchstone::pr_comment</a></code>.</li>
+<li>
+<code>.gitignore</code>, which excludes generated benchmark
+files.</li>
 </ul>
 </li>
 <li><p>add the <code>touchstone</code> directory to
@@ -185,29 +188,30 @@ environment variables, R options and library paths.</p>
 with <code><a href="../reference/branch_install.html">branch_install()</a></code>, this is mandatory for any
 <code>script.R</code>. If you want to access some directory or file
 which only exists on one of the branches you can use
-<code>pin_assets(..., ref = "your-branch-name")</code> to make them
+<code>pin_assets(..., branch = "your-branch-name")</code> to make them
 available across branches. You can of course also run arbitrary code to
 prepare for the benchmarks.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">touchstone</span><span class="fu">::</span><span class="fu"><a href="../reference/branch_install.html">branch_install</a></span><span class="op">(</span><span class="op">)</span> <span class="co"># installs branches to benchmark</span></span>
-<span><span class="fu">touchstone</span><span class="fu">::</span><span class="fu"><a href="../reference/pin_assets.html">pin_assets</a></span><span class="op">(</span><span class="st">"data/all.Rdata"</span>, <span class="st">"inst/scripts"</span><span class="op">)</span> <span class="co"># pin files and directories</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/load.html" class="external-link">load</a></span><span class="op">(</span><span class="fu"><a href="../reference/path_pinned_asset.html">path_pinned_asset</a></span><span class="op">(</span><span class="st">"all.Rdata"</span><span class="op">)</span><span class="op">)</span> <span class="co"># perform other setup you need for the benchmarks</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/source.html" class="external-link">source</a></span><span class="op">(</span><span class="fu"><a href="../reference/path_pinned_asset.html">path_pinned_asset</a></span><span class="op">(</span><span class="st">"scripts/prepare.R"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">data_clean</span> <span class="op">&lt;-</span> <span class="fu">prepare_data</span><span class="op">(</span><span class="va">data_all</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">touchstone</span><span class="fu">::</span><span class="fu"><a href="../reference/pin_assets.html">pin_assets</a></span><span class="op">(</span><span class="st">"data/all.Rdata"</span>, <span class="st">"inst/scripts"</span><span class="op">)</span> <span class="co"># pin files and directories</span></span></code></pre></div>
 </div>
 <div class="section level4">
 <h4 id="benchmarks">Benchmarks<a class="anchor" aria-label="anchor" href="#benchmarks"></a>
 </h4>
 <p>Run any number of benchmarks, with one named benchmark per call of
 <code><a href="../reference/benchmark_run.html">benchmark_run()</a></code>. As benchmarks are run in a subprocess,
-setup (like setting a seed) needs to be passed with
-<code>expr_before_benchmark</code>. You can pass a single function call
-or a longer block of code wrapped in “{ }”. The expressions are captured
-with <code>rlang</code> so you can use <a href="https://rlang.r-lib.org/reference/quasiquotation.html" class="external-link">quasiquotation</a>.</p>
+setup (like setting a seed or loading and preparing data) needs to be
+passed with <code>expr_before_benchmark</code>. You can pass a single
+function call or a longer block of code wrapped in “{ }”. The
+expressions are captured with <code>rlang</code> so you can use <a href="https://rlang.r-lib.org/reference/quasiquotation.html" class="external-link">quasiquotation</a>.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># benchmark a function call from your package</span></span>
 <span><span class="fu">touchstone</span><span class="fu">::</span><span class="fu"><a href="../reference/benchmark_run.html">benchmark_run</a></span><span class="op">(</span></span>
+<span>  expr_before_benchmark <span class="op">=</span> <span class="op">{</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/load.html" class="external-link">load</a></span><span class="op">(</span><span class="fu">touchstone</span><span class="fu">::</span><span class="fu"><a href="../reference/path_pinned_asset.html">path_pinned_asset</a></span><span class="op">(</span><span class="st">"data/all.Rdata"</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="kw"><a href="https://rdrr.io/r/base/source.html" class="external-link">source</a></span><span class="op">(</span><span class="fu">touchstone</span><span class="fu">::</span><span class="fu"><a href="../reference/path_pinned_asset.html">path_pinned_asset</a></span><span class="op">(</span><span class="st">"inst/scripts/prepare.R"</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="va">data_clean</span> <span class="op">&lt;-</span> <span class="fu">prepare_data</span><span class="op">(</span><span class="va">data_all</span><span class="op">)</span></span>
+<span>  <span class="op">}</span>,</span>
 <span>  random_test <span class="op">=</span> <span class="fu">yourpkg</span><span class="fu">::</span><span class="fu">fun</span><span class="op">(</span><span class="va">data_clean</span><span class="op">)</span>,</span>
 <span>  n <span class="op">=</span> <span class="fl">2</span></span>
 <span><span class="op">)</span></span>
@@ -217,6 +221,9 @@ with <code>rlang</code> so you can use <a href="https://rlang.r-lib.org/referenc
 <span>  expr_before_benchmark <span class="op">=</span> <span class="op">{</span></span>
 <span>    <span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va">yourpkg</span><span class="op">)</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">42</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/load.html" class="external-link">load</a></span><span class="op">(</span><span class="fu">touchstone</span><span class="fu">::</span><span class="fu"><a href="../reference/path_pinned_asset.html">path_pinned_asset</a></span><span class="op">(</span><span class="st">"data/all.Rdata"</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="kw"><a href="https://rdrr.io/r/base/source.html" class="external-link">source</a></span><span class="op">(</span><span class="fu">touchstone</span><span class="fu">::</span><span class="fu"><a href="../reference/path_pinned_asset.html">path_pinned_asset</a></span><span class="op">(</span><span class="st">"inst/scripts/prepare.R"</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="va">data_clean</span> <span class="op">&lt;-</span> <span class="fu">prepare_data</span><span class="op">(</span><span class="va">data_all</span><span class="op">)</span></span>
 <span>  <span class="op">}</span>,</span>
 <span>  test_with_seed <span class="op">=</span> <span class="fu">fun</span><span class="op">(</span><span class="va">data_clean</span><span class="op">)</span>,</span>
 <span>  n <span class="op">=</span> <span class="fl">2</span></span>
@@ -244,7 +251,11 @@ performance improvement or regression, or by running time instead, see
 </h3>
 <p>After you have committed and pushed the workflow files to your
 default branch the benchmarks will be run on new pull requests and on
-each commit while that pull request is open.</p>
+each commit while that pull request is open, subject to the configured
+author association filter (<code>limit_to</code>). If you configured a
+comment command with
+<code>use_touchstone(command = "/benchmark")</code>, the workflow
+instead runs when an eligible commenter invokes that command.</p>
 <p>Note that various functions such as <code><a href="../reference/branch_install.html">branch_install()</a></code>
 <code><a href="../reference/pin_assets.html">pin_assets()</a></code> and <code><a href="../reference/benchmark_run.html">benchmark_run()</a></code> will check
 out different branches and should therefore be the only process running
