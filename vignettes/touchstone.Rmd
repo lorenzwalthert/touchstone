@@ -28,7 +28,7 @@ This will:
 - create a `touchstone` directory in the repository root with:
 
   * `config.json` that defines how to run your benchmark. In particular, you can
-    define a `benchmarking_repo`, that is, a repository you need to run your bench mark 
+    define a `benchmarking_repo`, that is, a repository you need to run your benchmark 
     (use `""` if you don't need an additional git repository checked out for your 
     benchmark).
     This repository will be cloned into `benchmarking_path`. For example to benchmark
@@ -51,6 +51,7 @@ This will:
   * `script.R`, the script that runs the benchmark, also called the `touchstone_script`.
   * `header.R`, the script containing the default PR comment header, see `?touchstone::pr_comment`.
   * `footer.R`, the script containing the default PR comment footer, see `?touchstone::pr_comment`.
+  * `.gitignore`, which excludes generated benchmark files.
   
 - add the `touchstone` directory to `.Rbuildignore`.
 - write the workflow files^[Note that these files must be committed to the default branch before
@@ -96,24 +97,25 @@ and library paths.
 
 ### Setup
 
-We first install the different package versions in separate libraries with `branch_install()`, this is mandatory for any `script.R`. If you want to access some directory or file which only exists on one of the branches you can use `pin_assets(..., ref = "your-branch-name")` to make them available across branches. You can of course also run arbitrary code to prepare for the benchmarks. 
+We first install the different package versions in separate libraries with `branch_install()`, this is mandatory for any `script.R`. If you want to access some directory or file which only exists on one of the branches you can use `pin_assets(..., branch = "your-branch-name")` to make them available across branches. You can of course also run arbitrary code to prepare for the benchmarks. 
 
 ```{r}
 touchstone::branch_install() # installs branches to benchmark
 touchstone::pin_assets("data/all.Rdata", "inst/scripts") # pin files and directories
-
-load(path_pinned_asset("all.Rdata")) # perform other setup you need for the benchmarks
-source(path_pinned_asset("scripts/prepare.R"))
-data_clean <- prepare_data(data_all)
 ```
 
 ### Benchmarks
 
-Run any number of benchmarks, with one named benchmark per call of `benchmark_run()`. As benchmarks are run in a subprocess, setup (like setting a seed) needs to be passed with `expr_before_benchmark`. You can pass a single function call or a longer block of code wrapped in "{ }". The expressions are captured with `rlang` so you can use [quasiquotation](https://rlang.r-lib.org/reference/quasiquotation.html).
+Run any number of benchmarks, with one named benchmark per call of `benchmark_run()`. As benchmarks are run in a subprocess, setup (like setting a seed or loading and preparing data) needs to be passed with `expr_before_benchmark`. You can pass a single function call or a longer block of code wrapped in "{ }". The expressions are captured with `rlang` so you can use [quasiquotation](https://rlang.r-lib.org/reference/quasiquotation.html).
 
 ```{r}
 # benchmark a function call from your package
 touchstone::benchmark_run(
+  expr_before_benchmark = {
+    load(touchstone::path_pinned_asset("data/all.Rdata"))
+    source(touchstone::path_pinned_asset("inst/scripts/prepare.R"))
+    data_clean <- prepare_data(data_all)
+  },
   random_test = yourpkg::fun(data_clean),
   n = 2
 )
@@ -123,6 +125,9 @@ touchstone::benchmark_run(
   expr_before_benchmark = {
     library(yourpkg)
     set.seed(42)
+    load(touchstone::path_pinned_asset("data/all.Rdata"))
+    source(touchstone::path_pinned_asset("inst/scripts/prepare.R"))
+    data_clean <- prepare_data(data_all)
   },
   test_with_seed = fun(data_clean),
   n = 2
@@ -146,7 +151,7 @@ touchstone::benchmark_analyze(sorting = "performance_regression")
 
 After you have committed and pushed the workflow files to your default branch 
 the benchmarks will be run on new pull requests and on each commit while that 
-pull request is open.
+pull request is open, subject to the configured author association filter (`limit_to`). If you configured a comment command with `use_touchstone(command = "/benchmark")`, the workflow instead runs when an eligible commenter invokes that command.
 
 Note that various functions such as `branch_install()` `pin_assets()` and 
 `benchmark_run()` will check out different branches
